@@ -245,7 +245,7 @@ More: [`docs/DESIGN.md`](docs/DESIGN.md).
 | `std::map` + `std::list` + `unordered_map` baseline | 9.5 M msgs/s | 104.9 ns |
 | **NSE exchange**, 50 symbols, all order types | **11.0 M msgs/s** | p50 91 ns |
 
-Per-message latency, core book (`rdtsc` around each call, which includes ~10–20 ns of timer overhead):
+Per-message latency, core book (`rdtsc` around each call, which includes ~10 to 20 ns of timer overhead):
 
 | op | p50 | p90 | p99 | p99.9 |
 |---|---|---|---|---|
@@ -279,10 +279,10 @@ These were measured on a different machine: an i9-14900HX laptop (8 P-cores + 16
 | Journal append + commit, `FsyncPolicy::None` | ~30 ns/command (34 M/s) |
 | Journal, `FsyncPolicy::Batch`, 256 commands per flush | 18 µs/command. Each flush costs ~4.5 ms on this SSD. |
 | Same, 1 command per flush (no group commit) | 6.7 ms/command, so group commit is worth ~370x here |
-| Threaded engine, 50 symbols: no journal → journal (`None`) | 3.5–4.2 → 3.0–3.6 M msgs/s (~15–20% cost) |
-| Snapshot of 3,861 open orders (0.14 MB) | 0.4–1.0 ms matching-thread pause; load 0.35 ms |
-| Journal replay (recovery without a snapshot) | 3.9–4.6 M commands/s |
-| 1 / 2 / 4 / 8 shards, one router thread, 32 symbols | 3.4–4.5 / 7.6–10.7 / 12.9–21.2 / 12.0–37.1 M msgs/s |
+| Threaded engine, 50 symbols: no journal → journal (`None`) | 3.5 to 4.2 → 3.0 to 3.6 M msgs/s (~15 to 20% cost) |
+| Snapshot of 3,861 open orders (0.14 MB) | 0.4 to 1.0 ms matching-thread pause; load 0.35 ms |
+| Journal replay (recovery without a snapshot) | 3.9 to 4.6 M commands/s |
+| 1 / 2 / 4 / 8 shards, one router thread, 32 symbols | 3.4 to 4.5 / 7.6 to 10.7 / 12.9 to 21.2 / 12.0 to 37.1 M msgs/s |
 | TCP gateway + 2 shards + UDP feed over loopback (`meridian_net demo`) | 1.65 M msgs/s unpaced · p50 41.2 µs / p90 61.9 µs RTT (@ 50k/s) · 0 UDP gaps |
 
 What the numbers say:

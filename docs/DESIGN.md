@@ -47,7 +47,7 @@ With 200k ticks, the leaf level is 3,125 words and the summary level is 49 words
 2. Otherwise mask the summary word above `i`'s word. If it's non-zero, `tzcnt` gives the leaf word, and another `tzcnt` gives the bit.
 3. Otherwise scan summary words (each covers 4,096 ticks).
 
-In the common case, where the next level is close, this costs 1–2 word reads. In the worst case (a book that's empty for 100k ticks) it's ~25 summary words, instead of 100k level reads in a naive scan.
+In the common case, where the next level is close, this costs 1 to 2 word reads. In the worst case (a book that's empty for 100k ticks) it's ~25 summary words, instead of 100k level reads in a naive scan.
 
 ## 6. Threading and memory ordering
 
