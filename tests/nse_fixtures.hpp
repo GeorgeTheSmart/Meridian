@@ -8,9 +8,9 @@
 #include <unordered_set>
 #include <vector>
 
-#include "apex/nse/exchange.hpp"
+#include "meridian/nse/exchange.hpp"
 
-namespace apex::testfx {
+namespace meridian::testfx {
 
 inline nse::ExchangeConfig three() {
     nse::ExchangeConfig c;
@@ -110,4 +110,4 @@ inline void make_add_ids_unique(std::vector<Command>& cmds) {
         if (c.type == Command::Type::Add && !seen.insert(c.id).second) c.id = fresh++;
 }
 
-}  // namespace apex::testfx
+}  // namespace meridian::testfx

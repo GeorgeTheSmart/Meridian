@@ -26,10 +26,10 @@
 #include <cstring>
 #include <vector>
 
-#include "apex/events.hpp"
-#include "apex/types.hpp"
+#include "meridian/events.hpp"
+#include "meridian/types.hpp"
 
-namespace apex {
+namespace meridian {
 
 static_assert(std::endian::native == std::endian::little, "wire protocol assumes a little-endian host");
 
@@ -267,4 +267,4 @@ inline void encode_report(std::vector<std::byte>& buf, const ExecReport& r) {
 }
 
 }  // namespace wire
-}  // namespace apex
+}  // namespace meridian

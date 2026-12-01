@@ -16,7 +16,7 @@
 #include <limits>
 #include <vector>
 
-namespace apex {
+namespace meridian {
 
 class LevelBitmap {
 public:
@@ -93,4 +93,4 @@ private:
     std::vector<std::uint64_t> summary_;
 };
 
-}  // namespace apex
+}  // namespace meridian

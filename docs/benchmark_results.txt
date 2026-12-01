@@ -1,6 +1,6 @@
-# Raw output of ./build/apex_bench (GCC 13.3, -O3 -march=native, 2-vCPU KVM VM, Intel Xeon @ 2.1GHz)
+# Raw output of ./build/meridian_bench (GCC 13.3, -O3 -march=native, 2-vCPU KVM VM, Intel Xeon @ 2.1GHz)
 
-Apex-LOB benchmark  (commands=2000000 seed=42, hw threads=2)
+Meridian benchmark  (commands=2000000 seed=42, hw threads=2)
 
 [0] Platform noise floor (1 s idle spin per core, no engine code running)
   cpu0: worst stall   1509.8 us, stalls > 10 us: 1347/s
@@ -10,8 +10,8 @@ Workload: 999828 passive adds, 59930 aggressive limits, 29923 IOC, 10097 market,
           474136 trades generated, peak resting orders 2765
 
 [1] Single-thread book throughput (best of 5 replays, fresh book each)
-  Apex-LOB (default, sequential id hash)          :   27.10 M msgs/s     36.9 ns/msg   (2494737 exec reports)
-  Apex-LOB (Fibonacci id hash, for untrusted ids) :   18.13 M msgs/s     55.2 ns/msg
+  Meridian (default, sequential id hash)          :   27.10 M msgs/s     36.9 ns/msg   (2494737 exec reports)
+  Meridian (Fibonacci id hash, for untrusted ids) :   18.13 M msgs/s     55.2 ns/msg
   std::map/std::list/unordered_map baseline book  :    9.53 M msgs/s    104.9 ns/msg
   speed-up vs baseline                            : 2.8x
 

@@ -33,10 +33,10 @@
 #include <utility>
 #include <vector>
 
-#include "apex/crc32c.hpp"
-#include "apex/io/mapped_file.hpp"
+#include "meridian/crc32c.hpp"
+#include "meridian/io/mapped_file.hpp"
 
-namespace apex {
+namespace meridian {
 
 class ByteWriter {
 public:
@@ -213,4 +213,4 @@ inline std::uint64_t prune_snapshots(const std::filesystem::path& dir, std::size
     return all[keep - 1].first;
 }
 
-}  // namespace apex
+}  // namespace meridian

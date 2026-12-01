@@ -37,9 +37,9 @@ void counted_aligned_free(void* p) noexcept {
 }
 }  // namespace
 
-namespace apex::support {
+namespace meridian::support {
 std::uint64_t allocation_count() noexcept { return g_allocs.load(std::memory_order_relaxed); }
-}  // namespace apex::support
+}  // namespace meridian::support
 
 void* operator new(std::size_t n) { return counted_alloc(n); }
 void* operator new[](std::size_t n) { return counted_alloc(n); }

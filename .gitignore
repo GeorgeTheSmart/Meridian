@@ -5,7 +5,7 @@ compile_commands.json
 *.a
 .vscode/
 .idea/
-# journals / snapshots from running apex_net server --wal locally
+# journals / snapshots from running meridian_net server --wal locally
 wal/
 *.log.discarded
 # runtime journals from local runs

@@ -27,7 +27,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace apex {
+namespace meridian {
 
 struct SequentialIdHash {
     static std::size_t slot(std::uint64_t key, std::size_t mask, unsigned /*shift*/) noexcept {
@@ -133,4 +133,4 @@ private:
     std::size_t max_elements_ = 0;
 };
 
-}  // namespace apex
+}  // namespace meridian

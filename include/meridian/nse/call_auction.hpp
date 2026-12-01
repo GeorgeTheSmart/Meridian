@@ -27,10 +27,10 @@
 #include <cstdint>
 #include <vector>
 
-#include "apex/flat_hash_map.hpp"
-#include "apex/types.hpp"
+#include "meridian/flat_hash_map.hpp"
+#include "meridian/types.hpp"
 
-namespace apex::nse {
+namespace meridian::nse {
 
 struct AuctionOrder {
     OrderId  id = 0;
@@ -255,4 +255,4 @@ private:
     std::vector<std::uint32_t> idx_a_, idx_b_;
 };
 
-}  // namespace apex::nse
+}  // namespace meridian::nse

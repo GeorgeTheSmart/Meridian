@@ -7,9 +7,9 @@
 #include <cstdint>
 #include <type_traits>
 
-#include "apex/types.hpp"
+#include "meridian/types.hpp"
 
-namespace apex {
+namespace meridian {
 
 enum class EventType : std::uint8_t {
     Accepted  = 0,  // order passed validation (sent before any fills)
@@ -58,4 +58,4 @@ constexpr const char* to_string(EventType t) noexcept {
 template <class L>
 concept BookListener = requires(L& l, const ExecReport& r) { l.on_event(r); };
 
-}  // namespace apex
+}  // namespace meridian

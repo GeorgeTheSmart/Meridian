@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-namespace apex::test {
+namespace meridian::test {
 
 struct Case {
     const char* name;
@@ -54,19 +54,19 @@ inline int run_all(const char* filter) {
     return failures() == 0 ? 0 : 1;
 }
 
-}  // namespace apex::test
+}  // namespace meridian::test
 
-#define APEX_CAT2(a, b) a##b
-#define APEX_CAT(a, b) APEX_CAT2(a, b)
+#define MERIDIAN_CAT2(a, b) a##b
+#define MERIDIAN_CAT(a, b) MERIDIAN_CAT2(a, b)
 #define TEST(name)                                                                      \
-    static void APEX_CAT(test_fn_, name)();                                             \
-    static ::apex::test::Registrar APEX_CAT(test_reg_, name)(#name, APEX_CAT(test_fn_, name)); \
-    static void APEX_CAT(test_fn_, name)()
+    static void MERIDIAN_CAT(test_fn_, name)();                                             \
+    static ::meridian::test::Registrar MERIDIAN_CAT(test_reg_, name)(#name, MERIDIAN_CAT(test_fn_, name)); \
+    static void MERIDIAN_CAT(test_fn_, name)()
 
 #define CHECK(cond)                                                                 \
     do {                                                                            \
         if (!(cond)) {                                                              \
-            ++::apex::test::failures();                                             \
+            ++::meridian::test::failures();                                             \
             std::printf("  %s:%d: CHECK(%s) failed\n", __FILE__, __LINE__, #cond);  \
         }                                                                           \
     } while (0)
@@ -76,8 +76,8 @@ inline int run_all(const char* filter) {
         const auto va_ = (a);                                                                       \
         const auto vb_ = (b);                                                                       \
         if (!(va_ == vb_)) {                                                                        \
-            ++::apex::test::failures();                                                             \
+            ++::meridian::test::failures();                                                             \
             std::printf("  %s:%d: CHECK_EQ(%s, %s) failed: %s vs %s\n", __FILE__, __LINE__, #a, #b, \
-                        ::apex::test::show(va_).c_str(), ::apex::test::show(vb_).c_str());          \
+                        ::meridian::test::show(va_).c_str(), ::meridian::test::show(vb_).c_str());          \
         }                                                                                           \
     } while (0)

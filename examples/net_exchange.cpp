@@ -1,11 +1,11 @@
-// apex_net -- the exchange on a real network.
+// meridian_net -- the exchange on a real network.
 //
-//   apex_net demo   [--orders N] [--shards S]      server + TCP client + feed listener in one
+//   meridian_net demo   [--orders N] [--shards S]      server + TCP client + feed listener in one
 //                                                  process over loopback (default mode)
-//   apex_net server [--port 9000] [--shards 2] [--md 239.192.0.1:30001] [--wal DIR] [--fsync]
+//   meridian_net server [--port 9000] [--shards 2] [--md 239.192.0.1:30001] [--wal DIR] [--fsync]
 //                   [--cpus 2,3] [--snapshot-every N]
-//   apex_net client [--host 127.0.0.1] [--port 9000] [--orders 200000] [--rate MSGS_PER_SEC]
-//   apex_net md     [--md 239.192.0.1:30001]
+//   meridian_net client [--host 127.0.0.1] [--port 9000] [--orders 200000] [--rate MSGS_PER_SEC]
+//   meridian_net md     [--md 239.192.0.1:30001]
 //
 // Server:   TCP order gateway (epoll) -> ShardedExchange (pinned matching threads, optional
 //           WAL + snapshots per shard) -> execution reports back over TCP + every public
@@ -27,12 +27,12 @@
 #include <vector>
 
 #include "../bench/nse_workload.hpp"
-#include "apex/net/market_data.hpp"
-#include "apex/net/order_gateway.hpp"
-#include "apex/shard_router.hpp"
+#include "meridian/net/market_data.hpp"
+#include "meridian/net/order_gateway.hpp"
+#include "meridian/shard_router.hpp"
 
-using namespace apex;
-using namespace apex::nse;
+using namespace meridian;
+using namespace meridian::nse;
 using Clock = std::chrono::steady_clock;
 
 namespace {
@@ -268,7 +268,7 @@ std::vector<Command> client_flow(std::size_t n, std::uint64_t seed) {
 // ------------------------------------------------------------------ modes
 int mode_demo(const Args& a) {
     const ExchangeConfig cfg = exchange_config();
-    std::printf("══ apex_net demo: %u shard(s), %zu instruments, all over loopback\n", a.shards, cfg.instruments.size());
+    std::printf("══ meridian_net demo: %u shard(s), %zu instruments, all over loopback\n", a.shards, cfg.instruments.size());
     net::FeedConfig feed;  // unicast loopback, so the demo also works where multicast isn't routed
     feed.address = "127.0.0.1";
     feed.port = 0;
@@ -333,7 +333,7 @@ int mode_server(const Args& a) {
     g.port = a.port;
     std::optional<net::FeedConfig> feed;
     if (a.md != "none") feed = feed_cfg(a.md);
-    std::printf("══ apex_net server: %u shard(s), %zu instruments%s\n", a.shards, cfg.instruments.size(),
+    std::printf("══ meridian_net server: %u shard(s), %zu instruments%s\n", a.shards, cfg.instruments.size(),
                 a.wal.empty() ? "" : (", journal in " + a.wal).c_str());
     Server srv(cfg, a, g, feed);
     std::printf("   orders on tcp://0.0.0.0:%u, market data on udp://%s   (Ctrl-C to stop)\n", srv.gw.port(), a.md.c_str());
@@ -361,7 +361,7 @@ int mode_client(const Args& a) {
     const ExchangeConfig cfg = exchange_config();
     std::mt19937_64 rng(std::random_device{}());
     const OrderId base = (1 + rng() % 1'000'000) << 32;  // fresh ids: the gateway rejects reuse within a day
-    std::printf("══ apex_net client -> %s:%u, %zu orders%s\n", a.host.c_str(), a.port, a.orders,
+    std::printf("══ meridian_net client -> %s:%u, %zu orders%s\n", a.host.c_str(), a.port, a.orders,
                 a.rate > 0 ? (" paced at " + std::to_string(static_cast<long>(a.rate)) + "/s").c_str() : " unpaced");
     ClientResult r = run_client(a.host, a.port, client_flow(a.orders, rng()), cfg.instruments.size(), a.rate, base);
     print_client("result:", r, a.rate > 0);
@@ -372,7 +372,7 @@ int mode_md(const Args& a) {
     std::signal(SIGINT, [](int) { g_stop = true; });
     const ExchangeConfig cfg = exchange_config();
     net::MarketDataReceiver rx({feed_cfg(a.md)});
-    std::printf("══ apex_net md: listening on udp://%s   (Ctrl-C to stop)\n", a.md.c_str());
+    std::printf("══ meridian_net md: listening on udp://%s   (Ctrl-C to stop)\n", a.md.c_str());
     std::vector<ExecReport> last_trade(cfg.instruments.size());
     std::uint64_t msgs = 0, trades = 0;
     auto last = Clock::now();
@@ -412,6 +412,6 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "error: %s\n", e.what());
         return 1;
     }
-    std::fprintf(stderr, "usage: apex_net [demo|server|client|md] [options]  (see the top of net_exchange.cpp)\n");
+    std::fprintf(stderr, "usage: meridian_net [demo|server|client|md] [options]  (see the top of net_exchange.cpp)\n");
     return 2;
 }

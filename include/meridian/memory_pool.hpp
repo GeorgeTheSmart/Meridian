@@ -6,14 +6,14 @@
 // deallocate() pushes it back -- a couple of pointer writes, O(1), no locks,
 // no syscalls, no page faults.
 //
-// Single-threaded by design: in Apex-LOB only the matching thread owns it.
+// Single-threaded by design: in Meridian only the matching thread owns it.
 
 #include <cstddef>
 #include <memory>
 #include <new>
 #include <utility>
 
-namespace apex {
+namespace meridian {
 
 template <class T>
 class ObjectPool {
@@ -68,4 +68,4 @@ private:
     std::size_t in_use_ = 0;
 };
 
-}  // namespace apex
+}  // namespace meridian

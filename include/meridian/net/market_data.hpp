@@ -35,12 +35,12 @@
 #include <string>
 #include <vector>
 
-#include "apex/engine.hpp"
-#include "apex/events.hpp"
-#include "apex/net/socket.hpp"
-#include "apex/protocol.hpp"
+#include "meridian/engine.hpp"
+#include "meridian/events.hpp"
+#include "meridian/net/socket.hpp"
+#include "meridian/protocol.hpp"
 
-namespace apex::net {
+namespace meridian::net {
 
 namespace md {
 inline constexpr std::uint32_t kMagic = 0x4D585041u;  // "APXM" in little-endian byte order
@@ -281,4 +281,4 @@ private:
     std::uint64_t packets_ = 0, malformed_ = 0;
 };
 
-}  // namespace apex::net
+}  // namespace meridian::net

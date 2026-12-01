@@ -20,9 +20,9 @@
 #include <cstddef>
 #include <type_traits>
 
-#include "apex/types.hpp"
+#include "meridian/types.hpp"
 
-namespace apex {
+namespace meridian {
 
 template <class T, std::size_t Capacity>
 class SpscRing {
@@ -103,4 +103,4 @@ private:
     alignas(kCacheLine) std::array<T, Capacity> buf_{};
 };
 
-}  // namespace apex
+}  // namespace meridian

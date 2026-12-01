@@ -42,11 +42,11 @@
 #include <type_traits>
 #include <vector>
 
-#include "apex/crc32c.hpp"
-#include "apex/io/mapped_file.hpp"
-#include "apex/protocol.hpp"
+#include "meridian/crc32c.hpp"
+#include "meridian/io/mapped_file.hpp"
+#include "meridian/protocol.hpp"
 
-namespace apex {
+namespace meridian {
 
 enum class FsyncPolicy : std::uint8_t {
     // Appends live in the OS page cache. They survive a crash of the *process*
@@ -384,4 +384,4 @@ private:
     JournalScan scan_;
 };
 
-}  // namespace apex
+}  // namespace meridian

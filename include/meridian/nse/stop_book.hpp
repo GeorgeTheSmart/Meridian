@@ -17,12 +17,12 @@
 #include <cstdint>
 #include <vector>
 
-#include "apex/flat_hash_map.hpp"
-#include "apex/level_bitmap.hpp"
-#include "apex/memory_pool.hpp"
-#include "apex/types.hpp"
+#include "meridian/flat_hash_map.hpp"
+#include "meridian/level_bitmap.hpp"
+#include "meridian/memory_pool.hpp"
+#include "meridian/types.hpp"
 
-namespace apex::nse {
+namespace meridian::nse {
 
 struct alignas(kCacheLine) StopOrder {
     StopOrder* prev = nullptr;
@@ -139,4 +139,4 @@ private:
     std::size_t count_ = 0;
 };
 
-}  // namespace apex::nse
+}  // namespace meridian::nse

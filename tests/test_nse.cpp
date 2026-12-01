@@ -1,4 +1,4 @@
-// Tests for the NSE-style exchange layer (apex::nse).
+// Tests for the NSE-style exchange layer (meridian::nse).
 #include <algorithm>
 #include <cstdint>
 #include <map>
@@ -8,12 +8,12 @@
 #include <vector>
 
 #include "../support/alloc_counter.hpp"
-#include "apex/nse/exchange.hpp"
+#include "meridian/nse/exchange.hpp"
 #include "nse_fixtures.hpp"
 #include "test_framework.hpp"
 
-using namespace apex;
-using namespace apex::nse;
+using namespace meridian;
+using namespace meridian::nse;
 
 namespace {
 

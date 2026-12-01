@@ -15,10 +15,10 @@
 
 #if defined(__SSE4_2__) && defined(__x86_64__)
 #include <nmmintrin.h>
-#define APEX_CRC32C_HW 1
+#define MERIDIAN_CRC32C_HW 1
 #endif
 
-namespace apex {
+namespace meridian {
 
 namespace detail {
 constexpr std::array<std::uint32_t, 256> make_crc32c_table() noexcept {
@@ -36,7 +36,7 @@ inline constexpr std::array<std::uint32_t, 256> kCrc32cTable = make_crc32c_table
 [[nodiscard]] inline std::uint32_t crc32c(const void* data, std::size_t n, std::uint32_t crc = 0) noexcept {
     const auto* p = static_cast<const unsigned char*>(data);
     crc = ~crc;
-#ifdef APEX_CRC32C_HW
+#ifdef MERIDIAN_CRC32C_HW
     std::uint64_t c64 = crc;
     while (n >= 8) {
         std::uint64_t v;
@@ -53,4 +53,4 @@ inline constexpr std::array<std::uint32_t, 256> kCrc32cTable = make_crc32c_table
     return ~crc;
 }
 
-}  // namespace apex
+}  // namespace meridian

@@ -8,7 +8,7 @@
 //   4. It keeps trading and proves the recovered exchange is indistinguishable from one
 //      that never crashed: identical execution reports and identical market data.
 //
-//   ./apex_recovery_demo [--fsync] [dir]
+//   ./meridian_recovery_demo [--fsync] [dir]
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -19,12 +19,12 @@
 #include <vector>
 
 #include "../bench/nse_workload.hpp"
-#include "apex/engine.hpp"
-#include "apex/journal.hpp"
-#include "apex/nse/exchange.hpp"
+#include "meridian/engine.hpp"
+#include "meridian/journal.hpp"
+#include "meridian/nse/exchange.hpp"
 
-using namespace apex;
-using namespace apex::nse;
+using namespace meridian;
+using namespace meridian::nse;
 namespace fs = std::filesystem;
 
 namespace {
@@ -95,7 +95,7 @@ int child(const fs::path& dir, bool fsync) {
 int main(int argc, char** argv) {
     bool fsync = false;
     bool is_child = false;
-    fs::path dir = fs::temp_directory_path() / "apex-recovery-demo";
+    fs::path dir = fs::temp_directory_path() / "meridian-recovery-demo";
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--fsync") == 0) fsync = true;
         else if (std::strcmp(argv[i], "--child") == 0) is_child = true;

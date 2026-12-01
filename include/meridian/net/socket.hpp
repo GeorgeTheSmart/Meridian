@@ -43,7 +43,7 @@
 #endif
 #endif
 
-namespace apex::net {
+namespace meridian::net {
 
 #ifdef _WIN32
 using socket_t = SOCKET;
@@ -324,4 +324,4 @@ private:
 #endif
 };
 
-}  // namespace apex::net
+}  // namespace meridian::net

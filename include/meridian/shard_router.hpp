@@ -39,10 +39,10 @@
 #include <thread>
 #include <vector>
 
-#include "apex/engine.hpp"
-#include "apex/nse/exchange.hpp"
+#include "meridian/engine.hpp"
+#include "meridian/nse/exchange.hpp"
 
-namespace apex {
+namespace meridian {
 
 enum class RouteStatus : std::uint8_t {
     Ok,
@@ -248,4 +248,4 @@ private:
     bool running_ = false;
 };
 
-}  // namespace apex
+}  // namespace meridian

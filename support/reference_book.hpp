@@ -1,7 +1,7 @@
 #pragma once
 // Deliberately simple "textbook" order book built from std::map + std::list +
 // std::unordered_map. It has exactly the same semantics and event stream as
-// apex::OrderBook (including self-trade prevention, disclosed quantity and the
+// meridian::OrderBook (including self-trade prevention, disclosed quantity and the
 // remainder policies), and serves two purposes:
 //
 //   1. Test oracle: the differential fuzz test drives both books with the same
@@ -15,11 +15,11 @@
 #include <optional>
 #include <unordered_map>
 
-#include "apex/events.hpp"
-#include "apex/order_book.hpp"
-#include "apex/types.hpp"
+#include "meridian/events.hpp"
+#include "meridian/order_book.hpp"
+#include "meridian/types.hpp"
 
-namespace apex::support {
+namespace meridian::support {
 
 template <BookListener Listener>
 class ReferenceBook {
@@ -248,4 +248,4 @@ private:
     std::unordered_map<OrderId, Loc> where_;
 };
 
-}  // namespace apex::support
+}  // namespace meridian::support

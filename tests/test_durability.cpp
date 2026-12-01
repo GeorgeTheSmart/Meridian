@@ -8,16 +8,16 @@
 #include <thread>
 #include <vector>
 
-#include "apex/crc32c.hpp"
-#include "apex/engine.hpp"
-#include "apex/journal.hpp"
-#include "apex/nse/exchange.hpp"
-#include "apex/snapshot.hpp"
+#include "meridian/crc32c.hpp"
+#include "meridian/engine.hpp"
+#include "meridian/journal.hpp"
+#include "meridian/nse/exchange.hpp"
+#include "meridian/snapshot.hpp"
 #include "nse_fixtures.hpp"
 #include "test_framework.hpp"
 
-using namespace apex;
-using namespace apex::nse;
+using namespace meridian;
+using namespace meridian::nse;
 namespace fs = std::filesystem;
 
 namespace {
@@ -27,7 +27,7 @@ struct TempDir {
     explicit TempDir(const std::string& name) {
         static std::atomic<int> counter{0};
         path = fs::temp_directory_path() /
-               ("apex-" + name + "-" + std::to_string(std::random_device{}()) + "-" + std::to_string(counter++));
+               ("meridian-" + name + "-" + std::to_string(std::random_device{}()) + "-" + std::to_string(counter++));
         fs::remove_all(path);
         fs::create_directories(path);
     }

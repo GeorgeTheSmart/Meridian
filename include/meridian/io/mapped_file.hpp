@@ -44,7 +44,7 @@
 #include <unistd.h>
 #endif
 
-namespace apex::io {
+namespace meridian::io {
 
 [[noreturn]] inline void throw_os_error(const char* what, const std::filesystem::path& p) {
 #ifdef _WIN32
@@ -249,4 +249,4 @@ inline void write_file_atomic(const std::filesystem::path& path, const void* dat
     return buf;
 }
 
-}  // namespace apex::io
+}  // namespace meridian::io

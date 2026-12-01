@@ -1,5 +1,5 @@
 #pragma once
-// Core vocabulary types for Apex-LOB.
+// Core vocabulary types for Meridian.
 //
 // Prices are integer ticks (never floating point): exchanges quote on a fixed
 // tick grid, integer comparisons are exact, and an integer tick maps directly
@@ -8,7 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace apex {
+namespace meridian {
 
 using OrderId  = std::uint64_t;  // 0 is reserved (invalid / empty-slot sentinel)
 using Price    = std::int64_t;   // integer ticks
@@ -107,4 +107,4 @@ constexpr const char* to_string(RejectReason r) noexcept {
     return "?";
 }
 
-}  // namespace apex
+}  // namespace meridian

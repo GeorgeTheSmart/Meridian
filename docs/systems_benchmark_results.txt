@@ -1,9 +1,9 @@
-# apex_bench_systems, default 1,000,000 messages
+# meridian_bench_systems, default 1,000,000 messages
 # Machine: Intel Core i9-14900HX (32 hardware threads), Windows 11, MinGW-w64 GCC 15.2, -O3 -march=native
 # Laptop, no core isolation, journal on the system NVMe SSD with Windows Defender real-time scanning on.
 # Not comparable with docs/benchmark_results.txt (2-vCPU Linux KVM VM).
 
-Apex-LOB systems benchmark: 1000000 messages, 50 instruments
+Meridian systems benchmark: 1000000 messages, 50 instruments
 
 == 1. Journal append + commit (72-byte records, mmap'd segments)
                                          ns/record      records/s

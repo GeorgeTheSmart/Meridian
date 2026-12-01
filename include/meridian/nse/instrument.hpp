@@ -13,9 +13,9 @@
 #include <stdexcept>
 #include <string>
 
-#include "apex/types.hpp"
+#include "meridian/types.hpp"
 
-namespace apex::nse {
+namespace meridian::nse {
 
 using Paise = Price;
 
@@ -73,4 +73,4 @@ inline std::string format_rupees(Paise p) {
     return (neg ? "-" : "") + std::to_string(p / 100) + "." + frac;
 }
 
-}  // namespace apex::nse
+}  // namespace meridian::nse

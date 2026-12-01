@@ -1,4 +1,4 @@
-# Apex-LOB
+# Meridian
 
 **A low-latency, NSE-style stock exchange matching engine in C++20.**
 It handles many instruments, price-time priority, LIMIT / MARKET / SL / SL-M orders with DAY or IOC validity, disclosed quantity, self-trade prevention, NSE market price protection, and the pre-open call auction. It also produces broker-terminal market data: 5-level depth, LTP, OHLC and VWAP. The hot path makes no heap allocations, takes no locks and makes no system calls. A pinned single-writer matching thread is fed by lock-free SPSC ring buffers.
@@ -22,7 +22,7 @@ Correctness              differential fuzzing vs a reference book, brute-force a
 ```
 <sub>Measured on a 2-vCPU KVM cloud VM (Xeon @ 2.1 GHz), GCC 13, `-O3 -march=native`. ‡ Measured separately on an i9-14900HX laptop (Windows 11, GCC 15), unpinned; see [Systems benchmarks](#systems-benchmarks). See [Benchmarks](#benchmarks) for methodology and caveats.</sub>
 
-> **Is this how Zerodha works?** Zerodha is a *broker*. Kite checks your funds and margin, then sends your order to NSE/BSE, and **the exchange's matching engine** does the matching. Apex-LOB is that exchange-side engine, built to NSE's published rules. [`docs/NSE_RULES.md`](docs/NSE_RULES.md) maps every rule to its source and to the code, and lists what is simplified.
+> **Is this how Zerodha works?** Zerodha is a *broker*. Kite checks your funds and margin, then sends your order to NSE/BSE, and **the exchange's matching engine** does the matching. Meridian is that exchange-side engine, built to NSE's published rules. [`docs/NSE_RULES.md`](docs/NSE_RULES.md) maps every rule to its source and to the code, and lists what is simplified.
 
 ---
 
@@ -30,7 +30,7 @@ Correctness              differential fuzzing vs a reference book, brute-force a
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
-./build/apex_nse_day
+./build/meridian_nse_day
 ```
 
 This runs a scripted trading day: pre-open order collection with an indicative price, the 9:05 cutoff for market orders, random closure, the call auction and opening price, then the normal market. In the normal market, a stop-loss **cascade**, an iceberg order, self-trade prevention and market-order protection each play out, followed by the close. Output excerpt (simulated data):
@@ -57,7 +57,7 @@ This runs a scripted trading day: pre-open order collection with an indicative p
   Volume 1,400  LTQ 100  Lower circuit 1120.00  Upper circuit 1680.00  Tick 0.10
 ```
 
-**Crash and recover.** `./build/apex_recovery_demo` starts a durable exchange in a child process and trades 180,000 orders with periodic snapshots. It then kills the child with `_Exit` (no destructors, no flush, like `kill -9`) and plants a torn half-record where the next append would have gone. A fresh engine then recovers from disk, keeps trading, and is compared with an exchange that never crashed:
+**Crash and recover.** `./build/meridian_recovery_demo` starts a durable exchange in a child process and trades 180,000 orders with periodic snapshots. It then kills the child with `_Exit` (no destructors, no flush, like `kill -9`) and plants a torn half-record where the next append would have gone. A fresh engine then recovers from disk, keeps trading, and is compared with an exchange that never crashed:
 
 ```
 ══ 3. Restart: recover from disk
@@ -70,10 +70,10 @@ This runs a scripted trading day: pre-open order collection with an indicative p
    ...
 ```
 
-**On the network.** `./build/apex_net demo` runs everything in one process over loopback: a TCP order gateway, a 2-shard exchange, a UDP market-data feed, a client that sends an NSE-style order flow, and a feed listener:
+**On the network.** `./build/meridian_net demo` runs everything in one process over loopback: a TCP order gateway, a 2-shard exchange, a UDP market-data feed, a client that sends an NSE-style order flow, and a feed listener:
 
 ```
-══ apex_net demo: 2 shard(s), 16 instruments, all over loopback
+══ meridian_net demo: 2 shard(s), 16 instruments, all over loopback
    gateway  : tcp://127.0.0.1:53724
    md feed  : udp://127.0.0.1:65346 (MoldUDP64-style, A line only)
 
@@ -88,9 +88,9 @@ This runs a scripted trading day: pre-open order collection with an indicative p
 Or run the pieces separately across terminals/machines:
 
 ```bash
-./build/apex_net server --shards 2 --wal /var/tmp/apex --cpus 2,3 --md 239.192.0.1:30001
-./build/apex_net client --port 9000 --orders 200000 --rate 50000    # order->ack RTT percentiles
-./build/apex_net md --md 239.192.0.1:30001                          # trades + sequence-gap stats
+./build/meridian_net server --shards 2 --wal /var/tmp/meridian --cpus 2,3 --md 239.192.0.1:30001
+./build/meridian_net client --port 9000 --orders 200000 --rate 50000    # order->ack RTT percentiles
+./build/meridian_net md --md 239.192.0.1:30001                          # trades + sequence-gap stats
 ```
 
 <details>
@@ -100,13 +100,13 @@ Or run the pieces separately across terminals/machines:
 $env:PATH = "C:\msys64\ucrt64\bin;C:\msys64\usr\bin;" + $env:PATH
 New-Item -ItemType Directory -Force -Path build | Out-Null
 
-g++ -std=c++20 -O3 -march=native -Wall -Wextra -Wpedantic -Iinclude examples/demo.cpp -o build/apex_demo.exe
-g++ -std=c++20 -O3 -march=native -Wall -Wextra -Wpedantic -Iinclude examples/nse_trading_day.cpp -o build/apex_nse_day.exe
-g++ -std=c++20 -O3 -march=native -Wall -Wextra -Wpedantic -Iinclude examples/crash_recovery.cpp -o build/apex_recovery_demo.exe
-g++ -std=c++20 -O3 -march=native -Wall -Wextra -Wpedantic -Iinclude examples/net_exchange.cpp -lws2_32 -o build/apex_net.exe
-g++ -std=c++20 -O3 -march=native -Wall -Wextra -Wpedantic -Iinclude -Isupport tests/test_main.cpp tests/test_nse.cpp tests/test_durability.cpp tests/test_net.cpp support/alloc_counter.cpp -lws2_32 -o build/apex_tests.exe
-g++ -std=c++20 -O3 -march=native -Wall -Wextra -Wpedantic -Iinclude -Isupport bench/bench.cpp support/alloc_counter.cpp -o build/apex_bench.exe
-g++ -std=c++20 -O3 -march=native -Wall -Wextra -Wpedantic -Iinclude bench/bench_systems.cpp -o build/apex_bench_systems.exe
+g++ -std=c++20 -O3 -march=native -Wall -Wextra -Wpedantic -Iinclude examples/demo.cpp -o build/meridian_demo.exe
+g++ -std=c++20 -O3 -march=native -Wall -Wextra -Wpedantic -Iinclude examples/nse_trading_day.cpp -o build/meridian_nse_day.exe
+g++ -std=c++20 -O3 -march=native -Wall -Wextra -Wpedantic -Iinclude examples/crash_recovery.cpp -o build/meridian_recovery_demo.exe
+g++ -std=c++20 -O3 -march=native -Wall -Wextra -Wpedantic -Iinclude examples/net_exchange.cpp -lws2_32 -o build/meridian_net.exe
+g++ -std=c++20 -O3 -march=native -Wall -Wextra -Wpedantic -Iinclude -Isupport tests/test_main.cpp tests/test_nse.cpp tests/test_durability.cpp tests/test_net.cpp support/alloc_counter.cpp -lws2_32 -o build/meridian_tests.exe
+g++ -std=c++20 -O3 -march=native -Wall -Wextra -Wpedantic -Iinclude -Isupport bench/bench.cpp support/alloc_counter.cpp -o build/meridian_bench.exe
+g++ -std=c++20 -O3 -march=native -Wall -Wextra -Wpedantic -Iinclude bench/bench_systems.cpp -o build/meridian_bench_systems.exe
 ```
 </details>
 
@@ -235,7 +235,7 @@ More: [`docs/DESIGN.md`](docs/DESIGN.md).
 ## Benchmarks
 
 ```bash
-./build/apex_bench            # 2M messages per workload, seed 42
+./build/meridian_bench            # 2M messages per workload, seed 42
 ```
 
 | Workload (single thread) | Throughput | Mean / p50 |
@@ -269,7 +269,7 @@ Full output: [`docs/benchmark_results.txt`](docs/benchmark_results.txt).
 ### Systems benchmarks
 
 ```bash
-./build/apex_bench_systems          # journal, durable engine, snapshot/recovery, shard scaling
+./build/meridian_bench_systems          # journal, durable engine, snapshot/recovery, shard scaling
 ```
 
 These were measured on a different machine: an i9-14900HX laptop (8 P-cores + 16 E-cores), Windows 11, MinGW GCC 15. Threads were not pinned and the journal sat on the system SSD with antivirus on. Treat them as relative costs, not as absolute numbers. Full output: [`docs/systems_benchmark_results.txt`](docs/systems_benchmark_results.txt).
@@ -283,7 +283,7 @@ These were measured on a different machine: an i9-14900HX laptop (8 P-cores + 16
 | Snapshot of 3,861 open orders (0.14 MB) | 0.4–1.0 ms matching-thread pause; load 0.35 ms |
 | Journal replay (recovery without a snapshot) | 3.9–4.6 M commands/s |
 | 1 / 2 / 4 / 8 shards, one router thread, 32 symbols | 3.4–4.5 / 7.6–10.7 / 12.9–21.2 / 12.0–37.1 M msgs/s |
-| TCP gateway + 2 shards + UDP feed over loopback (`apex_net demo`) | 1.65 M msgs/s unpaced · p50 41.2 µs / p90 61.9 µs RTT (@ 50k/s) · 0 UDP gaps |
+| TCP gateway + 2 shards + UDP feed over loopback (`meridian_net demo`) | 1.65 M msgs/s unpaced · p50 41.2 µs / p90 61.9 µs RTT (@ 50k/s) · 0 UDP gaps |
 
 What the numbers say:
 - **`FsyncPolicy::Batch` is only as fast as the device's flush.** Here that's ~4.5 ms, about 55k commands/s with 256 per batch. A batch grows when the engine falls behind, so this policy self-tunes toward bigger batches under load. On a server NVMe with power-loss protection a flush is tens of µs. Real exchanges usually make a command durable by *replicating* it to a standby before acking, rather than fsyncing (see DESIGN.md §9).
@@ -294,9 +294,9 @@ What the numbers say:
 ## Correctness
 
 ```bash
-./build/apex_tests     # 69 tests
-cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DAPEX_SANITIZE=address,undefined && cmake --build build-asan && ./build-asan/apex_tests
-cmake -S . -B build-tsan -DCMAKE_BUILD_TYPE=Debug -DAPEX_SANITIZE=thread            && cmake --build build-tsan && ./build-tsan/apex_tests
+./build/meridian_tests     # 69 tests
+cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DMERIDIAN_SANITIZE=address,undefined && cmake --build build-asan && ./build-asan/meridian_tests
+cmake -S . -B build-tsan -DCMAKE_BUILD_TYPE=Debug -DMERIDIAN_SANITIZE=thread            && cmake --build build-tsan && ./build-tsan/meridian_tests
 ```
 
 - **Differential fuzzing of the core book.** `support/reference_book.hpp` is a naive `std::map` book with identical semantics, including STP, iceberg reveal and passivation. 1.8M random operations, plus another 600k exercising STP, icebergs and passivation, must produce **byte-identical event streams**. The fuzzer also asserts that each feature actually fired during the run.
@@ -317,7 +317,7 @@ cmake -S . -B build-tsan -DCMAKE_BUILD_TYPE=Debug -DAPEX_SANITIZE=thread        
 ## Layout
 
 ```
-include/apex/
+include/meridian/
   types.hpp  events.hpp      vocabulary types, ExecReport, reason codes
   memory_pool.hpp            fixed-capacity pool, intrusive free list, pre-faulted
   flat_hash_map.hpp          open-addressing id index, pluggable slot policy

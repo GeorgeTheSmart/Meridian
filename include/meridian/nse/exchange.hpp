@@ -1,5 +1,5 @@
 #pragma once
-// apex::nse::Exchange -- a multi-instrument, NSE-style matching engine.
+// meridian::nse::Exchange -- a multi-instrument, NSE-style matching engine.
 //
 // What it adds on top of the core OrderBook (see docs/NSE_RULES.md for sources):
 //   * Instruments with NSE tick sizes, daily price bands (circuit limits), market lots.
@@ -31,16 +31,16 @@
 #include <string_view>
 #include <vector>
 
-#include "apex/engine.hpp"
-#include "apex/events.hpp"
-#include "apex/nse/call_auction.hpp"
-#include "apex/nse/instrument.hpp"
-#include "apex/nse/stop_book.hpp"
-#include "apex/order_book.hpp"
-#include "apex/protocol.hpp"
-#include "apex/snapshot.hpp"
+#include "meridian/engine.hpp"
+#include "meridian/events.hpp"
+#include "meridian/nse/call_auction.hpp"
+#include "meridian/nse/instrument.hpp"
+#include "meridian/nse/stop_book.hpp"
+#include "meridian/order_book.hpp"
+#include "meridian/protocol.hpp"
+#include "meridian/snapshot.hpp"
 
-namespace apex::nse {
+namespace meridian::nse {
 
 enum class Session : std::uint8_t {
     Closed,            // before 9:00
@@ -563,7 +563,7 @@ private:
 
     static std::uint64_t compute_fingerprint(const ExchangeConfig& cfg) noexcept {
         Fnv1a f;
-        f.string("apex.nse.Exchange/1");
+        f.string("meridian.nse.Exchange/1");
         f.value<std::uint64_t>(cfg.instruments.size());
         for (const InstrumentSpec& s : cfg.instruments) {
             f.string(s.symbol);
@@ -797,4 +797,4 @@ private:
 template <std::size_t InCapacity = (1u << 16), std::size_t OutCapacity = (1u << 17)>
 using ExchangeEngine = EngineRunner<Exchange, ExchangeConfig, InCapacity, OutCapacity>;
 
-}  // namespace apex::nse
+}  // namespace meridian::nse

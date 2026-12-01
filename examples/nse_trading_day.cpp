@@ -1,4 +1,4 @@
-// A scripted NSE-style trading day on the Apex-LOB exchange:
+// A scripted NSE-style trading day on the Meridian exchange:
 // pre-open call auction -> opening price -> continuous trading with SL, SL-M,
 // disclosed quantity, self-trade prevention, market-order protection -> close.
 //
@@ -9,10 +9,10 @@
 #include <string>
 #include <vector>
 
-#include "apex/nse/exchange.hpp"
+#include "meridian/nse/exchange.hpp"
 
-using namespace apex;
-using namespace apex::nse;
+using namespace meridian;
+using namespace meridian::nse;
 
 namespace {
 
@@ -111,7 +111,7 @@ int main() {
     Printer out;
     Exchange<Printer> ex(cfg, out);
     const std::uint32_t R = 0, T = 2;
-    std::puts("Apex-LOB · NSE-style exchange simulation (all data simulated)");
+    std::puts("Meridian · NSE-style exchange simulation (all data simulated)");
     for (std::uint32_t i = 0; i < ex.instrument_count(); ++i) {
         const Bands b = ex.bands(i);
         std::printf("  %-10s prev close %8s  tick %s  band %s - %s\n", ex.spec(i).symbol.c_str(),

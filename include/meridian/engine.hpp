@@ -37,14 +37,14 @@
 #include <sched.h>
 #endif
 
-#include "apex/events.hpp"
-#include "apex/journal.hpp"
-#include "apex/order_book.hpp"
-#include "apex/protocol.hpp"
-#include "apex/snapshot.hpp"
-#include "apex/spsc_ring.hpp"
+#include "meridian/events.hpp"
+#include "meridian/journal.hpp"
+#include "meridian/order_book.hpp"
+#include "meridian/protocol.hpp"
+#include "meridian/snapshot.hpp"
+#include "meridian/spsc_ring.hpp"
 
-namespace apex {
+namespace meridian {
 
 // Pin the calling thread to one CPU core. Returns false if unsupported/denied.
 inline bool pin_current_thread(int cpu) noexcept {
@@ -317,4 +317,4 @@ private:
 template <std::size_t InCapacity = (1u << 16), std::size_t OutCapacity = (1u << 17)>
 using MatchingEngine = EngineRunner<BookCore, BookConfig, InCapacity, OutCapacity>;
 
-}  // namespace apex
+}  // namespace meridian

@@ -1,5 +1,5 @@
 #pragma once
-// Apex-LOB price-time priority limit order book (single instrument).
+// Meridian price-time priority limit order book (single instrument).
 //
 // Layout
 //   bid_levels_/ask_levels_ : flat arrays of PriceLevel, index = price - min_price (prices in ticks).
@@ -35,13 +35,13 @@
 #include <stdexcept>
 #include <vector>
 
-#include "apex/events.hpp"
-#include "apex/flat_hash_map.hpp"
-#include "apex/level_bitmap.hpp"
-#include "apex/memory_pool.hpp"
-#include "apex/types.hpp"
+#include "meridian/events.hpp"
+#include "meridian/flat_hash_map.hpp"
+#include "meridian/level_bitmap.hpp"
+#include "meridian/memory_pool.hpp"
+#include "meridian/types.hpp"
 
-namespace apex {
+namespace meridian {
 
 // One order == one cache line: a node never straddles two lines, and updating
 // a maker during a fill touches exactly one line.
@@ -554,4 +554,4 @@ private:
     std::size_t resting_ = 0;
 };
 
-}  // namespace apex
+}  // namespace meridian

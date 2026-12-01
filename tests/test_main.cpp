@@ -11,24 +11,24 @@
 
 #include "../support/alloc_counter.hpp"
 #include "../support/reference_book.hpp"
-#include "apex/engine.hpp"
-#include "apex/flat_hash_map.hpp"
-#include "apex/level_bitmap.hpp"
-#include "apex/memory_pool.hpp"
-#include "apex/order_book.hpp"
-#include "apex/protocol.hpp"
-#include "apex/spsc_ring.hpp"
+#include "meridian/engine.hpp"
+#include "meridian/flat_hash_map.hpp"
+#include "meridian/level_bitmap.hpp"
+#include "meridian/memory_pool.hpp"
+#include "meridian/order_book.hpp"
+#include "meridian/protocol.hpp"
+#include "meridian/spsc_ring.hpp"
 #include "test_framework.hpp"
 
-using namespace apex;
+using namespace meridian;
 
-namespace apex {
+namespace meridian {
 std::ostream& operator<<(std::ostream& os, const ExecReport& e) {
     return os << '{' << to_string(e.type) << ' ' << to_string(e.side) << " id=" << e.id << " cid=" << e.counter_id
               << " px=" << e.price << " q=" << e.qty << " lv=" << e.leaves << " clv=" << e.counter_leaves
               << " r=" << to_string(e.reason) << '}';
 }
-}  // namespace apex
+}  // namespace meridian
 
 namespace {
 
@@ -691,4 +691,4 @@ TEST(threaded_engine_matches_direct_book) {
     CHECK(std::equal(got.begin(), got.end(), direct.ev.begin(), direct.ev.end()));
 }
 
-int main(int argc, char** argv) { return apex::test::run_all(argc > 1 ? argv[1] : nullptr); }
+int main(int argc, char** argv) { return meridian::test::run_all(argc > 1 ? argv[1] : nullptr); }

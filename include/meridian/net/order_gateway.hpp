@@ -36,14 +36,14 @@
 #include <stdexcept>
 #include <vector>
 
-#include "apex/engine.hpp"
-#include "apex/events.hpp"
-#include "apex/flat_hash_map.hpp"
-#include "apex/net/socket.hpp"
-#include "apex/protocol.hpp"
-#include "apex/shard_router.hpp"
+#include "meridian/engine.hpp"
+#include "meridian/events.hpp"
+#include "meridian/flat_hash_map.hpp"
+#include "meridian/net/socket.hpp"
+#include "meridian/protocol.hpp"
+#include "meridian/shard_router.hpp"
 
-namespace apex::net {
+namespace meridian::net {
 
 struct GatewayConfig {
     const char* bind_ip = "127.0.0.1";
@@ -364,4 +364,4 @@ private:
     GatewayStats stats_;
 };
 
-}  // namespace apex::net
+}  // namespace meridian::net

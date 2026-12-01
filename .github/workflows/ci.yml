@@ -23,19 +23,19 @@ jobs:
           cmake -S . -B build
           -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
           -DCMAKE_BUILD_TYPE=${{ matrix.type }}
-          -DAPEX_SANITIZE="${{ matrix.sanitize }}"
-          -DAPEX_NATIVE=OFF
+          -DMERIDIAN_SANITIZE="${{ matrix.sanitize }}"
+          -DMERIDIAN_NATIVE=OFF
       - name: Build
         run: cmake --build build -j
       - name: Test
-        run: ./build/apex_tests
+        run: ./build/meridian_tests
       - name: Demos
         run: |
-          ./build/apex_demo && ./build/apex_nse_day
-          ./build/apex_recovery_demo            # kill -9 style crash, recover, verify identical
-          ./build/apex_net demo --orders 50000  # TCP gateway + 2 shards + UDP feed over loopback
+          ./build/meridian_demo && ./build/meridian_nse_day
+          ./build/meridian_recovery_demo            # kill -9 style crash, recover, verify identical
+          ./build/meridian_net demo --orders 50000  # TCP gateway + 2 shards + UDP feed over loopback
       - name: Benchmark (smoke)
         if: matrix.type == 'Release'
         run: |
-          ./build/apex_bench 300000
-          ./build/apex_bench_systems 200000
+          ./build/meridian_bench 300000
+          ./build/meridian_bench_systems 200000

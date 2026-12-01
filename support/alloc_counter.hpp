@@ -6,6 +6,6 @@
 
 #include <cstdint>
 
-namespace apex::support {
+namespace meridian::support {
 std::uint64_t allocation_count() noexcept;
 }

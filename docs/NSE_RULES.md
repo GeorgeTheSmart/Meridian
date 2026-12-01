@@ -1,12 +1,12 @@
-# NSE rules implemented by Apex-LOB
+# NSE rules implemented by Meridian
 
-A broker app like Zerodha Kite does **not** match orders. It checks your funds and margin, then forwards the order to the exchange, and the exchange's matching engine does the matching. Apex-LOB models that **exchange side**, following NSE Capital Market (cash equity) rules. This file lists each rule, where it lives in the code, and the source it was taken from. Anything simplified or left out is stated explicitly at the end.
+A broker app like Zerodha Kite does **not** match orders. It checks your funds and margin, then forwards the order to the exchange, and the exchange's matching engine does the matching. Meridian models that **exchange side**, following NSE Capital Market (cash equity) rules. This file lists each rule, where it lives in the code, and the source it was taken from. Anything simplified or left out is stated explicitly at the end.
 
 All prices are integer **paise** at the API. Inside the books they are tick indices.
 
 ## Implemented
 
-| NSE rule | Behaviour in Apex-LOB | Code | Source |
+| NSE rule | Behaviour in Meridian | Code | Source |
 |---|---|---|---|
 | **Price-time priority** | Better price first, then earlier time. Trades print at the resting order's price. | `order_book.hpp` | [NSE trading system][ts] |
 | **Tick size by price tier** | <₹250 → 0.01 · ₹250–1,000 → 0.05 · >1,000–5,000 → 0.10 · >5,000–10,000 → 0.50 · >10,000–20,000 → 1.00 · >20,000 → 5.00. Off-tick prices are rejected (`INVALID_TICK`). | `nse/instrument.hpp` `nse_tick_size` | [NSE/CMTR/67133][tick] (effective 15 Apr 2025) |
@@ -29,7 +29,7 @@ All prices are integer **paise** at the API. Inside the books they are tick indi
 
 - **The "market pressure" auction tie-break.** NSE lists it as step 3, but its exact definition isn't public, so it's skipped. Any tie left after "closest to previous close" goes to the lower price.
 - **Self-trade prevention inside the auction.** NSE applies STP in pre-open too, but an auction has no active/passive order, and NSE's exact handling there isn't modelled.
-- **Stop already triggered at entry.** If a new SL order's trigger is already satisfied by the current LTP, Apex-LOB releases it immediately. NSE's exact handling of this case (accept and trigger, or reject) wasn't verified.
+- **Stop already triggered at entry.** If a new SL order's trigger is already satisfied by the current LTP, Meridian releases it immediately. NSE's exact handling of this case (accept and trigger, or reject) wasn't verified.
 - **The MPP band percentage.** NSE publishes X% in a separate circular, so it's a configurable `mpp_bps` (default 5%).
 - **Closing price.** NSE's official close comes from the closing session (the last-30-minute VWAP, moving to a closing auction). Here, close = LTP.
 - **Not modelled:** Limit Price Protection (LPP) on limit orders, dynamic price-band flexing, market-wide circuit breakers and halts, quantity-freeze limits, odd-lot / block-deal / special pre-open / closing auction sessions, F&O contracts, and clearing & settlement.

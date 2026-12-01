@@ -1,6 +1,6 @@
 // Systems benchmarks: what durability and sharding cost.
 //
-//   ./apex_bench_systems [messages=1000000]
+//   ./meridian_bench_systems [messages=1000000]
 //
 //   1. Journal append + commit, per FsyncPolicy and batch size (group commit).
 //   2. Threaded ExchangeEngine throughput: no journal vs journal (None) vs journal (Batch).
@@ -16,15 +16,15 @@
 #include <thread>
 #include <vector>
 
-#include "apex/engine.hpp"
-#include "apex/journal.hpp"
-#include "apex/nse/exchange.hpp"
-#include "apex/shard_router.hpp"
-#include "apex/snapshot.hpp"
+#include "meridian/engine.hpp"
+#include "meridian/journal.hpp"
+#include "meridian/nse/exchange.hpp"
+#include "meridian/shard_router.hpp"
+#include "meridian/snapshot.hpp"
 #include "nse_workload.hpp"
 
-using namespace apex;
-using namespace apex::nse;
+using namespace meridian;
+using namespace meridian::nse;
 namespace fs = std::filesystem;
 using Clock = std::chrono::steady_clock;
 
@@ -60,7 +60,7 @@ void bench_journal(const std::vector<Command>& cmds) {
         {"FsyncPolicy::Batch, batch 1", FsyncPolicy::Batch, 1, 2'000},
     };
     for (const Case& c : cases) {
-        ScratchDir d("apex-bench-wal");
+        ScratchDir d("meridian-bench-wal");
         Journal j({d.p, std::size_t{1} << 20, c.policy});
         j.append(cmds[0]);  // creates + pre-faults the segment outside the timed loop
         j.commit();
@@ -103,7 +103,7 @@ void bench_engine(const ExchangeConfig& cfg, const std::vector<Command>& cmds) {
     };
     for (const Case c : {Case{"no journal", false, FsyncPolicy::None}, Case{"journal, FsyncPolicy::None", true, FsyncPolicy::None},
                          Case{"journal, FsyncPolicy::Batch", true, FsyncPolicy::Batch}}) {
-        ScratchDir d("apex-bench-engine");
+        ScratchDir d("meridian-bench-engine");
         auto e = std::make_unique<Eng>(cfg);
         if (c.durable) e->enable_durability({d.p, c.policy, std::size_t{1} << 21, 2});
         const double s = drive(*e, cmds);
@@ -125,7 +125,7 @@ void bench_recovery(const ExchangeConfig& cfg, const std::vector<Command>& cmds)
     std::size_t open = 0;
     for (std::uint32_t i = 0; i < ex.instrument_count(); ++i) open += ex.open_orders(i);
 
-    ScratchDir d("apex-bench-snap");
+    ScratchDir d("meridian-bench-snap");
     ByteWriter w;
     auto t0 = Clock::now();
     begin_snapshot(w);
@@ -193,7 +193,7 @@ int main(int argc, char** argv) {
     const ExchangeConfig cfg = bench::nse_bench_config(50);
     bench::NseWorkloadStats st;
     const auto cmds = bench::generate_nse_workload(n, 42, cfg, st);
-    std::printf("Apex-LOB systems benchmark: %zu messages, 50 instruments\n", cmds.size());
+    std::printf("Meridian systems benchmark: %zu messages, 50 instruments\n", cmds.size());
     bench_journal(cmds);
     bench_engine(cfg, cmds);
     bench_recovery(cfg, cmds);

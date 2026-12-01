@@ -1,4 +1,4 @@
-// Apex-LOB benchmark suite.
+// Meridian benchmark suite.
 //
 //   1. Book throughput        : replay N commands through a fresh OrderBook (single thread).
 //   2. Per-operation latency  : rdtsc around every call, percentiles per message type.
@@ -8,7 +8,7 @@
 //                               pinned matching thread -> SPSC ring -> gateway drains reports.
 //                               (a) max throughput, (b) paced load for wire-to-report latency.
 //
-// Usage: apex_bench [num_commands=2000000] [seed=42]
+// Usage: meridian_bench [num_commands=2000000] [seed=42]
 
 #include <algorithm>
 #include <chrono>
@@ -24,15 +24,15 @@
 #endif
 
 #include "alloc_counter.hpp"
-#include "apex/engine.hpp"
-#include "apex/order_book.hpp"
-#include "apex/protocol.hpp"
+#include "meridian/engine.hpp"
+#include "meridian/order_book.hpp"
+#include "meridian/protocol.hpp"
 #include "reference_book.hpp"
-#include "apex/nse/exchange.hpp"
+#include "meridian/nse/exchange.hpp"
 #include "nse_workload.hpp"
 #include "workload.hpp"
 
-using namespace apex;
+using namespace meridian;
 
 namespace {
 
@@ -231,7 +231,7 @@ int main(int argc, char** argv) {
     const std::uint64_t seed = argc > 2 ? std::strtoull(argv[2], nullptr, 10) : 42;
     const BookConfig bc{1, 200'000, 1'000'000};
 
-    std::printf("Apex-LOB benchmark  (commands=%zu seed=%llu, hw threads=%u)\n\n", n,
+    std::printf("Meridian benchmark  (commands=%zu seed=%llu, hw threads=%u)\n\n", n,
                 static_cast<unsigned long long>(seed), std::thread::hardware_concurrency());
 
     report_noise_floor();
@@ -252,7 +252,7 @@ int main(int argc, char** argv) {
         best_fast = std::min(best_fast, replay_seconds<FastBook>(cmds, bc, s));
         events = s.events;
     }
-    std::printf("  Apex-LOB (default, sequential id hash)          : %7.2f M msgs/s   %6.1f ns/msg   (%llu exec reports)\n",
+    std::printf("  Meridian (default, sequential id hash)          : %7.2f M msgs/s   %6.1f ns/msg   (%llu exec reports)\n",
                 static_cast<double>(n) / best_fast / 1e6, best_fast * 1e9 / static_cast<double>(n),
                 static_cast<unsigned long long>(events));
 
@@ -261,7 +261,7 @@ int main(int argc, char** argv) {
         SinkListener s;
         best_fib = std::min(best_fib, replay_seconds<FastBookFib>(cmds, bc, s));
     }
-    std::printf("  Apex-LOB (Fibonacci id hash, for untrusted ids) : %7.2f M msgs/s   %6.1f ns/msg\n",
+    std::printf("  Meridian (Fibonacci id hash, for untrusted ids) : %7.2f M msgs/s   %6.1f ns/msg\n",
                 static_cast<double>(n) / best_fib / 1e6, best_fib * 1e9 / static_cast<double>(n));
 
     // ------------------------------------------------------------------ 4. baseline

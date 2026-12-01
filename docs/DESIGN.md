@@ -1,4 +1,4 @@
-# Apex-LOB design notes
+# Meridian design notes
 
 ## 1. The life of an order
 

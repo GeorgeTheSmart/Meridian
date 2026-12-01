@@ -11,9 +11,9 @@
 #include <unordered_map>
 #include <vector>
 
-#include "apex/nse/exchange.hpp"
+#include "meridian/nse/exchange.hpp"
 
-namespace apex::bench {
+namespace meridian::bench {
 
 struct NseWorkloadStats {
     std::size_t limits = 0, aggressive = 0, ioc = 0, market = 0, stops = 0, iceberg = 0, cancels = 0, modifies = 0;
@@ -40,7 +40,7 @@ inline nse::ExchangeConfig nse_bench_config(std::size_t n_instruments) {
 
 inline std::vector<Command> generate_nse_workload(std::size_t n, std::uint64_t seed, const nse::ExchangeConfig& cfg,
                                                   NseWorkloadStats& st) {
-    using namespace apex::nse;
+    using namespace meridian::nse;
     struct L {
         std::vector<std::pair<std::uint32_t, OrderId>>* touched;
         NseWorkloadStats* st;
@@ -172,4 +172,4 @@ inline std::vector<Command> generate_nse_workload(std::size_t n, std::uint64_t s
     return out;
 }
 
-}  // namespace apex::bench
+}  // namespace meridian::bench

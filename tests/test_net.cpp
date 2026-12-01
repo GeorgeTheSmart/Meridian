@@ -7,15 +7,15 @@
 #include <vector>
 
 #include "../bench/nse_workload.hpp"
-#include "apex/net/market_data.hpp"
-#include "apex/net/order_gateway.hpp"
-#include "apex/net/socket.hpp"
-#include "apex/shard_router.hpp"
+#include "meridian/net/market_data.hpp"
+#include "meridian/net/order_gateway.hpp"
+#include "meridian/net/socket.hpp"
+#include "meridian/shard_router.hpp"
 #include "nse_fixtures.hpp"
 #include "test_framework.hpp"
 
-using namespace apex;
-using namespace apex::nse;
+using namespace meridian;
+using namespace meridian::nse;
 using namespace std::chrono_literals;
 
 namespace {

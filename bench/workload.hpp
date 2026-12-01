@@ -18,10 +18,10 @@
 #include <unordered_map>
 #include <vector>
 
-#include "apex/order_book.hpp"
-#include "apex/protocol.hpp"
+#include "meridian/order_book.hpp"
+#include "meridian/protocol.hpp"
 
-namespace apex::bench {
+namespace meridian::bench {
 
 struct WorkloadConfig {
     std::size_t num_commands = 2'000'000;
@@ -147,4 +147,4 @@ inline std::vector<Command> generate_workload(const WorkloadConfig& wc, const Bo
     return out;
 }
 
-}  // namespace apex::bench
+}  // namespace meridian::bench
