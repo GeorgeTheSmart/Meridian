@@ -53,3 +53,24 @@ void operator delete(void* p, std::align_val_t) noexcept { counted_aligned_free(
 void operator delete[](void* p, std::align_val_t) noexcept { counted_aligned_free(p); }
 void operator delete(void* p, std::size_t, std::align_val_t) noexcept { counted_aligned_free(p); }
 void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { counted_aligned_free(p); }
+
+// nothrow variants: the standard library uses these too (e.g. std::stable_sort's temporary
+// buffer). If they are left to the default/sanitizer implementation, memory they allocate is
+// later released through the replaced operator delete above (std::free), which ASan reports as
+// an alloc-dealloc mismatch. Route them through the same counted allocators.
+void* operator new(std::size_t n, const std::nothrow_t&) noexcept {
+    try { return counted_alloc(n); } catch (...) { return nullptr; }
+}
+void* operator new[](std::size_t n, const std::nothrow_t&) noexcept {
+    try { return counted_alloc(n); } catch (...) { return nullptr; }
+}
+void* operator new(std::size_t n, std::align_val_t a, const std::nothrow_t&) noexcept {
+    try { return counted_aligned_alloc(n, a); } catch (...) { return nullptr; }
+}
+void* operator new[](std::size_t n, std::align_val_t a, const std::nothrow_t&) noexcept {
+    try { return counted_aligned_alloc(n, a); } catch (...) { return nullptr; }
+}
+void operator delete(void* p, const std::nothrow_t&) noexcept { std::free(p); }
+void operator delete[](void* p, const std::nothrow_t&) noexcept { std::free(p); }
+void operator delete(void* p, std::align_val_t, const std::nothrow_t&) noexcept { counted_aligned_free(p); }
+void operator delete[](void* p, std::align_val_t, const std::nothrow_t&) noexcept { counted_aligned_free(p); }
