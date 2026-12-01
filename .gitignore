@@ -1,0 +1,14 @@
+build*/
+.cache/
+compile_commands.json
+*.o
+*.a
+.vscode/
+.idea/
+# journals / snapshots from running apex_net server --wal locally
+wal/
+*.log.discarded
+# runtime journals from local runs
+wal_data/
+# personal interview prep notes (kept local)
+docs/INTERVIEW_GUIDE.md

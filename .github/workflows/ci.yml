@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: gcc-release,   cxx: g++,     type: Release, sanitize: "" }
+          - { name: clang-release, cxx: clang++, type: Release, sanitize: "" }
+          - { name: asan-ubsan,    cxx: g++,     type: Debug,   sanitize: "address,undefined" }
+          - { name: tsan,          cxx: g++,     type: Debug,   sanitize: "thread" }
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: >
+          cmake -S . -B build
+          -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
+          -DCMAKE_BUILD_TYPE=${{ matrix.type }}
+          -DAPEX_SANITIZE="${{ matrix.sanitize }}"
+          -DAPEX_NATIVE=OFF
+      - name: Build
+        run: cmake --build build -j
+      - name: Test
+        run: ./build/apex_tests
+      - name: Demos
+        run: |
+          ./build/apex_demo && ./build/apex_nse_day
+          ./build/apex_recovery_demo            # kill -9 style crash, recover, verify identical
+          ./build/apex_net demo --orders 50000  # TCP gateway + 2 shards + UDP feed over loopback
+      - name: Benchmark (smoke)
+        if: matrix.type == 'Release'
+        run: |
+          ./build/apex_bench 300000
+          ./build/apex_bench_systems 200000

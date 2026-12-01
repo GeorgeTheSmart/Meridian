@@ -1,0 +1,46 @@
+# Raw output of ./build/apex_bench (GCC 13.3, -O3 -march=native, 2-vCPU KVM VM, Intel Xeon @ 2.1GHz)
+
+Apex-LOB benchmark  (commands=2000000 seed=42, hw threads=2)
+
+[0] Platform noise floor (1 s idle spin per core, no engine code running)
+  cpu0: worst stall   1509.8 us, stalls > 10 us: 1347/s
+  cpu1: worst stall    393.8 us, stalls > 10 us: 1406/s
+
+Workload: 999828 passive adds, 59930 aggressive limits, 29923 IOC, 10097 market, 599745 cancels, 300477 modifies
+          474136 trades generated, peak resting orders 2765
+
+[1] Single-thread book throughput (best of 5 replays, fresh book each)
+  Apex-LOB (default, sequential id hash)          :   27.10 M msgs/s     36.9 ns/msg   (2494737 exec reports)
+  Apex-LOB (Fibonacci id hash, for untrusted ids) :   18.13 M msgs/s     55.2 ns/msg
+  std::map/std::list/unordered_map baseline book  :    9.53 M msgs/s    104.9 ns/msg
+  speed-up vs baseline                            : 2.8x
+
+[2] Per-message latency, single thread (rdtsc around each call, incl. ~10-20ns timer overhead)
+  op                  count      p50      p90      p99    p99.9    p99.99   max (ns)
+  add_limit         1059758       37       63      177      321      7483     118131
+  add_ioc             29923       60      150      248      390     11501      35234
+  add_market          10097      126      240      355      486     11370      13113
+  cancel             599745       57       81      116      283     11347     390816
+  modify             300477       51       97      149      315     12171      32566
+  ALL               2000000       39       83      172      323     11356     390816
+  mean 54.1 ns
+
+[3] Heap allocations during the 2000000-message hot loop: 0 (zero-allocation hot path verified)
+
+[5a] Threaded pipeline, max throughput (wire decode -> SPSC -> pinned matcher -> SPSC)
+  integrity: 2494737 reports vs 2494737 from single-thread replay -> match
+  2000000 commands, 2494737 reports in 0.146 s  ->  13.72 M msgs/s  (engine pinned: yes, gateway pinned: yes)
+
+[5b] Threaded pipeline, paced at 1M msgs/s: wire-decode -> first exec report back (round trip)
+  op                  count      p50      p90      p99    p99.9    p99.99   max (ns)
+  round_trip        1000000      512      705   129083  2117363   2856508    2925766
+  mean 10577.0 ns
+
+[6] NSE-style exchange: 50 instruments, all order types (2000000 messages)
+  mix: 900196 limit (45006 with disclosed qty), 79945 aggressive, 39814 IOC, 39938 market, 79971 SL/SL-M, 600750 cancel, 259285 modify
+  generated 542395 trades, 38276 stop triggers
+  single thread :   10.99 M msgs/s     91.0 ns/msg   (2602048 exec reports)
+  op                  count      p50      p90      p99    p99.9    p99.99   max (ns)
+  ALL               2000000       91      178      362      630     16081     602983
+  heap allocations during the run: 0 (zero-allocation verified)
+  threaded pipeline: 5.66 M msgs/s, reports 2602048 vs 2602048 single-thread -> match

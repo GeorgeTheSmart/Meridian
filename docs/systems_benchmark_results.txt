@@ -1,0 +1,31 @@
+# apex_bench_systems, default 1,000,000 messages
+# Machine: Intel Core i9-14900HX (32 hardware threads), Windows 11, MinGW-w64 GCC 15.2, -O3 -march=native
+# Laptop, no core isolation, journal on the system NVMe SSD with Windows Defender real-time scanning on.
+# Not comparable with docs/benchmark_results.txt (2-vCPU Linux KVM VM).
+
+Apex-LOB systems benchmark: 1000000 messages, 50 instruments
+
+== 1. Journal append + commit (72-byte records, mmap'd segments)
+                                         ns/record      records/s
+   FsyncPolicy::None,  batch 256              29.2       34212480
+   FsyncPolicy::Batch, batch 256           18010.7          55522
+   FsyncPolicy::Batch, batch 16           442905.3           2258
+   FsyncPolicy::Batch, batch 1           6727909.5            149
+   (batch = commands per msync; the engine commits once per drained ring batch)
+
+== 2. Threaded engine throughput, 1000000 NSE messages (producer thread + matching thread)
+   no journal                         4.07 M msgs/s
+   journal, FsyncPolicy::None         3.31 M msgs/s   (3907 group commits, avg 256 cmds each)
+   journal, FsyncPolicy::Batch        0.02 M msgs/s   (3907 group commits, avg 256 cmds each)
+
+== 3. Snapshot and recovery
+   image of 3861 open orders: 0.14 MB
+   serialise 1.01 ms (the matching-thread pause) | write+fsync+rename 15.20 ms | read+verify 14.93 ms | load 0.35 ms
+   journal replay: 1000000 records in 259.1 ms = 3.86 M records/s  -> recovery time ~ snapshot load + suffix / rate
+
+== 4. Sharding: one router thread fanning out to N matching threads (32 hardware threads)
+   1 shard(s):     4.13 M msgs/s  (1301407 reports)
+   2 shard(s):    10.73 M msgs/s  (1301407 reports)
+   4 shard(s):    13.62 M msgs/s  (1301407 reports)
+   8 shard(s):    37.08 M msgs/s  (1301407 reports)
+   (the router thread also drains every report; past a few shards it, not matching, is the limit)
